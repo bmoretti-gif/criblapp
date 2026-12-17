@@ -1,0 +1,1 @@
+export function ModuleFallback({title='workspace'}:{title?:string}) {return <div className="sf-stack" role="status" aria-label={`Loading ${title}`}><div className="sf-skeleton" style={{height:48}}/><div className="sf-skeleton" style={{height:240}}/><div className="sf-skeleton" style={{height:160}}/></div>;}

@@ -1,0 +1,12 @@
+﻿Dev ID,Device Name,Interface,Subnet,Tunnel,Unidade,Nome Unidade,Cidade,UF,Pais,Lat,Lon,Observacoes
+FGT40FTK22072614,BRDFISMS3FRW01,vlan10,10.30.2.0/24,,BR-DF-0003,"Smart Fit Asa Sul, Brasilia",Brasilia,DF,Brazil,-15.8267,-47.9218,ok
+FG2H0GT924906829,SF-POP-SP2-FW01,vlan101,10.40.1.0/24,TUN_SP_01,BR-SP-0101,Smart Fit Paulista,Sao Paulo,SP,Brazil,-23.5614,-46.6559,
+FG2H0GT924906829,SF-POP-SP2-FW01,vlan102,10.40.2.0/24,TUN_SP_02,BR-SP-0102,Smart Fit Pinheiros,Sao Paulo,SP,Brazil,-23.5663,-46.6929,
+FG2H0GT924906829,SF-POP-SP2-FW01,vlan103,10.40.3.0/24,TUN_SP_03,BR-SP-0103,Smart Fit Tatuape,Sao Paulo,SP,Brazil,,,no geocoding available
+FGT40FTK2209AU8C,BRDFCASS4FRW01,vlan10,10.31.4.0/24,,BR-DF-0004,Smart Fit Casa Park,Brasilia,DF,Brazil,-15.8010,-47.9430,
+FGT40FTK2209ATUA,MXDFVAQU1FRW01,vlan10,10.31.4.0/24,,BR-DF-0004,Smart Fit Casa Park,Brasilia,DF,Brazil,-15.8010,-47.9430,backup link
+FWF40FTK23007552,PELIMMIG3FRW01,vlan20,10.66.97.0/24,,PE-LIM-0003,Smart Fit Miraflores,Lima,LIM,Peru,-91.5,-77.0282,bad latitude
+FGT40FTK2409CNHS,SMXTMIREY02FRW01,vlan20,10.67.1.0/24,,MX-TAM-0002,Smart Fit Reynosa,Reynosa,TAM,Mexico,26.0508,N/A,bad longitude
+FGT40FTK23080936,SCLRMCSCL10FRW01,vlan30,10.68.1.0/24,,CL-RM-0010,Smart Fit Las Condes,Santiago,RM,Chile,,,
+FGT40FTK23065986,BRSPNOCINFRA01,,,,,,,,Brazil,,,core infrastructure
+,,,,,BR-RJ-0007,Smart Fit Copacabana,Rio de Janeiro,RJ,Brazil,-22.9711,-43.1822,pending install

@@ -1,0 +1,6 @@
+runtime: js
+endpoints:
+  - name: operations
+    script: backend/operations.js
+    timeout: 180
+    memory: 512

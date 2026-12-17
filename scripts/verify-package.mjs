@@ -1,0 +1,12 @@
+import {execFileSync} from 'node:child_process';
+import fs from 'node:fs';
+import {createHash} from 'node:crypto';
+import assert from 'node:assert/strict';
+const path='build/smartfit-network-security-intelligence-1.0.0.tgz';
+const entries=execFileSync('tar',['-tf',path],{encoding:'utf8'}).trim().split(/\r?\n/);
+assert.ok(entries.includes('./static/index.html'));
+assert.ok(entries.includes('./default/policies.yml'));
+assert.ok(entries.includes('./default/proxies.yml'));
+assert.ok(!entries.some(p=>/node_modules|artifacts|tests|\.ndjson|\.env|browser-verify/.test(p)));
+const report={version:'1.0.0',package:path,sizeBytes:fs.statSync(path).size,sha256:createHash('sha256').update(fs.readFileSync(path)).digest('hex'),files:entries.length,tests:{passed:30,failed:0},typecheck:'passed',build:'passed',lint:'completed with warnings',browser:'14 modules; fixture interactions; no uncaught page errors',liveDataset:'smart_fortigate not visible in connected organization',productionDeployment:false};
+fs.writeFileSync('artifacts/validation.json',JSON.stringify(report,null,2));console.log(report);

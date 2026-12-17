@@ -1,0 +1,3 @@
+waf-materialize:
+  endpoint: operations
+  cronSchedule: '0-59/5 * * * *'

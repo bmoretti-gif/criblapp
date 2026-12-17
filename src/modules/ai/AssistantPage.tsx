@@ -1,0 +1,18 @@
+import { useState } from 'react';
+import { TextField, Button } from '@capra/core';
+import { Link } from 'react-router-dom';
+import { ModulePage, Grid, Cell, InsightBanner, QueryInspector, PanelState, DataTable, ProvenanceBadge } from '../../components';
+import { useSettings } from '../../app/providers';
+import { useSpecResource } from '../investigation/search-runner';
+import { resolveIntent } from './intents';
+import { translateFilters, and } from '../../queries/kql';
+export default function AssistantPage(){
+  const {settings}=useSettings();const [draft,setDraft]=useState('');const [submitted,setSubmitted]=useState('');const intent=resolveIntent(submitted,settings.dataset);
+  const evidence=useSpecResource<Record<string,unknown>[]>(ctx=>{const translated=translateFilters(ctx.filters,ctx.inventory);const query=intent?.query??'';const newline=query.indexOf('\n|');const head=newline<0?query:query.slice(0,newline);const tail=newline<0?'':query.slice(newline);return {dataset:ctx.dataset,query:`${head}${translated.predicates.length?'\n| where '+and(...translated.predicates):''}${tail}`,limit:200,description:intent?.explanation,unappliedFilters:translated.unapplied};},rows=>rows,{enabled:!!intent?.query,deps:[intent?.query]});
+  const fields=Object.keys(evidence.resource.data?.[0]??{});
+  return <ModulePage title="Guided Investigation Assistant" description="Natural-language templates with query provenance and evidence; no customer data leaves Cribl."><Grid><Cell span={12}><InsightBanner title="Guided templates" description="No external AI provider is invoked. Supported intents: IP activity, firewall volume, policy volume, route reduction, authentication, wireless and blocks. Confidence refers to template matching, not root-cause certainty." />
+    <form onSubmit={e=>{e.preventDefault();setSubmitted(draft);}}><label>Investigation question<TextField aria-label="Investigation question" value={draft} onChange={value=>setDraft(value.slice(0,500))} placeholder="What happened with 10.0.0.1 today?" /></label><Button type="submit">Find evidence</Button></form>
+    {['Show the firewalls generating the most telemetry','What is the actual route reduction?','Show repeated authentication patterns','Show recurring Wireless disconnections'].map(question=><Button type="button" key={question} onClick={()=>{setDraft(question);setSubmitted(question);}}>{question}</Button>)}</Cell>
+    <Cell span={12}>{submitted&&!intent?<InsightBanner title="No supported intent found" description="Use one of the guided examples or open Investigation Center to choose explicit fields." action={{label:'Open Investigation Center',to:'/investigate'}} intent="warning" />:intent&&<><h2>{intent.label}</h2><p>{intent.explanation}</p><Link to={intent.path}>Open full workspace</Link>{intent.query?<><QueryInspector query={evidence.spec?.query??intent.query} /><PanelState resource={evidence.resource} emptyMessage="No matching evidence." onRetry={evidence.reload}>{rows=><><DataTable<Record<string,unknown>> rows={rows} rowKey={row=>JSON.stringify(row)} columns={fields.map(field=>({key:field,header:field,render:row=>settings.redactIdentities&&['_raw','user','srcip','dstip','hostname','url','srcmac','stamac'].includes(field)?'Redacted':String(row[field]??'Not reported')}))} ariaLabel="Guided investigation evidence" pageSize={10} /><ProvenanceBadge provenance={evidence.resource.provenance} caveats={evidence.unapplied} /></>}</PanelState></>:<p>Route evidence is measured using Stream Bytes In/Out in Optimization Advisor, never derived from Search event size.</p>}</>}</Cell>
+  </Grid></ModulePage>;
+}

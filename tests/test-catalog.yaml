@@ -1,0 +1,45 @@
+# One regression entry per V1 module. npm test executes all local assertions.
+version: 1
+tests:
+  - { id: historical-search-reuse, suite: performance.test.ts, assertion: five-minute-completed-cache-only-for-fixed-past-windows-live-freshness-preserved }
+  - { id: distributed-conditional-counts, suite: performance.test.ts, assertion: numeric-flags-before-summarize-preserve-all-category-and-quality-predicates }
+  - { id: inspect-existing-search-job, suite: ../scripts/inspect-search-job.mjs, assertion: read-only-job-detail-with-validated-id-and-no-auth-output }
+  - { id: search-performance-cache, suite: performance.test.ts, assertion: subscriber-cancellation-cache-invalidation-and-no-stale-refill }
+  - { id: search-performance-concurrency, suite: performance.test.ts, assertion: three-jobs-through-result-readiness-and-aborted-queue-removal }
+  - { id: executive-single-scan, suite: performance.test.ts, assertion: eight-kpis-one-job-preserved-predicates-and-filters }
+  - { id: refresh-no-overlap, suite: performance.test.ts, assertion: refresh-timer-only-after-settlement-and-cleanup }
+  - { id: search-ingest-deep-diagnostic, suite: ../scripts/verify-search-ingest-diagnostic.mjs, assertion: repeated-per-ip-tcp-tls-controls-redaction-six-event-cap-and-unconfirmed-outcome-ledger }
+  - { id: historical-demo-browser, suite: ../scripts/browser-demo-verify.mjs, assertion: exact-file-dataset-time-and-operational-settings-preserved }
+  - { id: historical-demo-integrity, suite: ../scripts/verify-demo-integrity.mjs, assertion: all-50000-original-raw-and-numeric-timestamps-preserved }
+  - { id: historical-demo-normalization, suite: historical-demo.test.ts, assertion: nested-json-csv-raw-preservation-and-independent-demo-dataset }
+  - { id: wifi-ap-identifiers, suite: ../scripts/browser-wifi-verify.mjs, assertion: ap-volume-and-low-rssi-render-without-apname }
+  - { id: manual-query-catalog, suite: query-catalog.test.ts, assertion: exact-overview-and-all-query-families-exported }
+  - { id: time-picker-24hour, suite: ../scripts/browser-24hour-verify.mjs, assertion: en-US-picker-hours-0-to-23-without-AM-PM }
+  - { id: kpi-browser, suite: ../scripts/browser-kpi-verify.mjs, assertion: device-count-all-kpi-completeness-and-missing-column }
+  - { id: scalar-completeness, suite: integration.test.ts, assertion: one-row-aggregates-preserve-values-without-false-truncation }
+  - { id: result-readiness, suite: integration.test.ts, assertion: unfinished-results-never-render-intermediate-zero }
+  - { id: executive, suite: integration.test.ts, assertion: byte-source-and-dataset-contracts }
+  - { id: optimization, suite: analytics.test.ts, assertion: missing-overlapping-and-cloned-measurements }
+  - { id: units, suite: operations.test.ts, assertion: no-invented-coordinates }
+  - { id: investigation, suite: operations.test.ts, assertion: query-injection-and-bounded-scope }
+  - { id: wifi, suite: ui.test.ts, assertion: accessible-trend-data-and-reduced-motion }
+  - { id: identity, suite: analytics.test.ts, assertion: recursive-sensitive-data-redaction }
+  - { id: security, suite: ui.test.ts, assertion: escaped-telemetry-tooltips }
+  - { id: vpn, suite: integration.test.ts, assertion: absent-timestamps-and-event-field-variants }
+  - { id: data-quality, suite: integration.test.ts, assertion: malformed-results-not-zero }
+  - { id: roi, suite: analytics.test.ts, assertion: capacity-pricing-and-break-even }
+  - { id: governance, suite: analytics.test.ts, assertion: raw-preservation-remains-evidence-based }
+  - { id: turnstiles, suite: operations.test.ts, assertion: adapter-missing-time-and-explicit-fields }
+  - { id: assistant, suite: operations.test.ts, assertion: unsupported-intents-never-execute }
+  - { id: settings, suite: integration.test.ts, assertion: corrected-default-and-search-group }
+  - { id: lifecycle, suite: integration.test.ts, assertion: abort-during-poll-cancels-job }
+  - { id: concentrator-scope, suite: integration.test.ts, assertion: geography-and-unit-never-widen }
+  - { id: browser-navigation, suite: ../scripts/browser-verify.mjs, assertion: all-14-modules-settings-csv-and-roi }
+  - { id: browser-data, suite: ../scripts/browser-data-verify.mjs, assertion: fixture-charts-jobs-investigation-and-exports }
+  - { id: locale, suite: integration.test.ts, assertion: number-format-preference-applied }
+  - { id: install-manifest, suite: package.test.ts, assertion: scaffold-metadata-removed-strict-auth-preserved }
+  - { id: legacy-install-manifest, suite: package.test.ts, assertion: explicit-legacy-option-does-not-alter-source-auth }
+  - { id: search-absolute-time, suite: integration.test.ts, assertion: october-21-hour-sent-as-numeric-unix-seconds }
+  - { id: search-catalog, suite: integration.test.ts, assertion: missing-catalog-entry-does-not-deny-valid-query }
+  - { id: search-diagnostics-browser, suite: ../scripts/browser-search-verify.mjs, assertion: exact-traffic-query-absolute-and-24h-time }
+  - { id: fortinet-dataset-queries, suite: integration.test.ts, assertion: canonical-builders-target-smart-fortigate }

@@ -1,0 +1,23 @@
+policies:
+  - object: '/m/default_search/search/jobs'
+    actions: ['GET', 'POST']
+  - object: '/m/default_search/search/jobs/*'
+    actions: ['GET']
+  - object: '/m/default_search/search/jobs/*/results'
+    actions: ['GET']
+  - object: '/m/default_search/search/jobs/*/results-poll'
+    actions: ['GET']
+  - object: '/m/default_search/search/jobs/*/cancel'
+    actions: ['POST']
+  - object: '/m/default_search/search/datasets'
+    actions: ['GET']
+  - object: '/m/default_search/search/datasets/*'
+    actions: ['GET']
+  - object: '/m/default_search/search/jobs/telefonica_waf_intelligence_investigation_*'
+    actions: ['GET']
+  - object: '/m/default_search/search/jobs/telefonica_waf_intelligence_investigation_*/cancel'
+    actions: ['POST']
+  - object: '/m/default_search/search/saved/telefonica_waf_intelligence_v1_*'
+    actions: ['GET', 'PATCH']
+  - object: '/m/default_search/search/saved'
+    actions: ['GET', 'POST']

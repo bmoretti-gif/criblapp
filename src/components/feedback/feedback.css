@@ -1,0 +1,272 @@
+/**
+ * Panel states: loading, empty, error, not-connected — plus provenance.
+ *
+ * The visual separation between `empty` and `error` is load-bearing, not
+ * decoration. "Zero events matched" and "the query failed" are different
+ * claims about reality, and an operator who reads one as the other draws the
+ * wrong conclusion. So they differ in icon, in border colour, in wording and
+ * in whether they offer a retry.
+ */
+
+.sf-panel-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: token('spacing.md');
+  padding: token('spacing.xl') token('spacing.lg');
+  text-align: center;
+  min-height: 120px;
+}
+
+/* Empty: quiet. Nothing went wrong, there is simply nothing in the window. */
+.sf-panel-state[data-kind='empty'] {
+  color: var(--sf-fg-subtle);
+  border: 1px dashed var(--sf-border-hairline);
+  border-radius: var(--sf-radius-surface);
+  background: transparent;
+}
+
+/* Error: loud enough to be unmistakable, framed in the danger border token so
+   it cannot be confused with the dashed "nothing here" frame above. */
+.sf-panel-state[data-kind='error'] {
+  align-items: flex-start;
+  text-align: start;
+  border: 1px solid token('color.border.danger.default');
+  border-radius: var(--sf-radius-surface);
+  background: token('color.background.danger.subtle');
+}
+
+.sf-panel-state[data-kind='error'][data-compact='true'] {
+  padding: token('spacing.md');
+  min-height: 0;
+  gap: token('spacing.sm');
+}
+
+.sf-error__head {
+  display: flex;
+  align-items: flex-start;
+  gap: token('spacing.sm');
+  min-width: 0;
+}
+
+.sf-error__body {
+  display: flex;
+  flex-direction: column;
+  gap: token('spacing.xs');
+  min-width: 0;
+}
+
+.sf-error__actions {
+  display: flex;
+  align-items: center;
+  gap: token('spacing.sm');
+  flex-wrap: wrap;
+}
+
+/* The raw upstream detail. Collapsed by default: it is evidence for a support
+   ticket, not prose for the operator. */
+.sf-error__detail {
+  width: 100%;
+  min-width: 0;
+}
+
+.sf-error__detail pre {
+  margin: 0;
+  padding: token('spacing.sm');
+  background: var(--sf-surface-sunken);
+  border: 1px solid var(--sf-border-hairline);
+  border-radius: var(--sf-radius-control);
+  overflow-x: auto;
+  font: token('typography.code');
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.sf-error__detail summary {
+  cursor: pointer;
+  color: var(--sf-fg-subtle);
+  font: token('typography.body.sm.normal');
+  letter-spacing: 0.012em;
+  padding-block: token('spacing.xs');
+}
+
+/* ------------------------------------------------------------------ *
+ * Not connected
+ *
+ * This is NOT an empty state. It is a short setup guide, so it is laid out as
+ * one: numbered steps and a route into Settings.
+ * ------------------------------------------------------------------ */
+
+.sf-notconnected {
+  display: flex;
+  flex-direction: column;
+  gap: token('spacing.md');
+  padding: token('spacing.lg');
+  border: 1px solid token('color.border.info.subtle');
+  border-radius: var(--sf-radius-surface);
+  background: token('color.background.info.subtle');
+}
+
+.sf-notconnected__head {
+  display: flex;
+  align-items: flex-start;
+  gap: token('spacing.sm');
+}
+
+.sf-notconnected__steps {
+  display: flex;
+  flex-direction: column;
+  gap: token('spacing.sm');
+  margin: 0;
+  padding-inline-start: token('spacing.xl');
+  counter-reset: sf-step;
+}
+
+.sf-notconnected__steps li {
+  padding-inline-start: token('spacing.xs');
+}
+
+.sf-notconnected__steps li::marker {
+  color: token('color.foreground.info.default');
+  font: token('typography.body.sm.semibold');
+}
+
+/* ------------------------------------------------------------------ *
+ * Module-level fallbacks
+ * ------------------------------------------------------------------ */
+
+.sf-module-fallback {
+  display: flex;
+  flex-direction: column;
+  gap: token('spacing.lg');
+  padding: token('spacing.lg');
+}
+
+.sf-module-fallback__grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: token('spacing.lg');
+}
+
+.sf-module-fallback__kpi {
+  grid-column: span 3;
+  padding: token('spacing.lg');
+  border: 1px solid var(--sf-border-hairline);
+  border-radius: var(--sf-radius-surface);
+  background: var(--sf-surface-card);
+}
+
+.sf-module-fallback__panel {
+  grid-column: span 12;
+  padding: token('spacing.lg');
+  border: 1px solid var(--sf-border-hairline);
+  border-radius: var(--sf-radius-surface);
+  background: var(--sf-surface-card);
+}
+
+@media (max-width: 1200px) {
+  .sf-module-fallback__kpi {
+    grid-column: span 6;
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * Provenance badge
+ *
+ * The app's trust mechanism, so it has to be legible but never shout: it sits
+ * in a card's action slot at micro size and only earns attention when the
+ * metric kind is one the reader must not take at face value.
+ * ------------------------------------------------------------------ */
+
+.sf-provenance {
+  display: inline-flex;
+  align-items: center;
+}
+
+.sf-provenance__popover {
+  display: flex;
+  flex-direction: column;
+  gap: token('spacing.md');
+  min-width: 300px;
+  max-width: 440px;
+  /* Anchored to its trigger, so it grows out of the badge rather than its own
+     centre (apple-design §7). */
+  transform-origin: top right;
+}
+
+.sf-provenance__head {
+  display: flex;
+  align-items: center;
+  gap: token('spacing.sm');
+  flex-wrap: wrap;
+}
+
+.sf-provenance__facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: token('spacing.xs') token('spacing.md');
+  align-items: baseline;
+}
+
+.sf-provenance__facts dt {
+  color: var(--sf-fg-subtle);
+  font: token('typography.body.sm.normal');
+  letter-spacing: 0.012em;
+  white-space: nowrap;
+}
+
+.sf-provenance__facts dd {
+  margin: 0;
+  min-width: 0;
+  font: token('typography.body.sm.normal');
+  word-break: break-word;
+}
+
+.sf-provenance__caveats {
+  display: flex;
+  flex-direction: column;
+  gap: token('spacing.xs');
+  margin: 0;
+  padding-inline-start: token('spacing.lg');
+}
+
+/* ------------------------------------------------------------------ *
+ * Query inspector
+ * ------------------------------------------------------------------ */
+
+.sf-query {
+  display: flex;
+  flex-direction: column;
+  gap: token('spacing.sm');
+  min-width: 0;
+}
+
+.sf-query__head {
+  display: flex;
+  align-items: center;
+  gap: token('spacing.sm');
+}
+
+.sf-query__code {
+  margin: 0;
+  padding: token('spacing.md');
+  background: var(--sf-surface-sunken);
+  border: 1px solid var(--sf-border-hairline);
+  border-radius: var(--sf-radius-control);
+  font: token('typography.code');
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 220px;
+  overflow: auto;
+  /* Tabular figures so a limit or a timestamp inside the query lines up. */
+  font-variant-numeric: tabular-nums;
+}
+
+.sf-query__meta {
+  display: flex;
+  align-items: center;
+  gap: token('spacing.md');
+  flex-wrap: wrap;
+  color: var(--sf-fg-subtle);
+}

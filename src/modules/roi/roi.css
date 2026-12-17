@@ -1,0 +1,2 @@
+.sf-roi-form { display:grid; gap:token('spacing.md'); }
+@media print { .sf-roi-form { display:none; } }

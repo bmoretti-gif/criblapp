@@ -1,0 +1,217 @@
+/**
+ * Shell and page scaffolding.
+ *
+ * The shell is a two-column grid: the Capra VerticalNavigation and one <main>.
+ * `main` is the only vertical scroll container in the app, which is what lets
+ * the page header stay put and the content scroll *under* it.
+ */
+
+.sf-shell {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  height: 100%;
+  background: var(--sf-surface-app);
+}
+
+/* Section headings inside VerticalNavigation.ItemList. The list is a <ul>, so
+   these must be <li>; they are presentational to assistive tech because the
+   label is announced as part of the group, not as an item. */
+.sf-nav__section {
+  list-style: none;
+  padding: token('spacing.md') token('spacing.md') token('spacing.xs');
+  color: var(--sf-fg-subtle);
+  font: token('typography.body.xs.semibold');
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.sf-nav__section:first-child {
+  padding-top: token('spacing.sm');
+}
+
+/* ------------------------------------------------------------------ *
+ * Main region
+ * ------------------------------------------------------------------ */
+
+/**
+ * `main` is the app's single vertical scroll container. Keeping the scroll
+ * here — rather than on an inner div below a fixed header — is what lets the
+ * page chrome be a translucent layer the content passes *under*, instead of an
+ * opaque strip that consumes a slice of the viewport (apple-design §12).
+ */
+.sf-main {
+  min-width: 0;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
+  padding-bottom: token('spacing.2xl');
+}
+
+.sf-main__chrome {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  border-bottom: 1px solid transparent;
+  /* Colour/shadow only — both are cheap and neither is gesture-driven, so a
+     short token-timed transition is correct here rather than a spring. */
+  transition:
+    border-color token('motion.duration.medium.1') token('motion.easing.standard'),
+    box-shadow token('motion.duration.medium.1') token('motion.easing.standard');
+}
+
+/* Only once something is actually scrolled underneath does the chrome need to
+   separate itself. Before that a border is pure decoration. */
+.sf-main__chrome[data-scrolled='true'] {
+  border-bottom-color: var(--sf-border-hairline);
+  box-shadow: var(--sf-elevation-raised);
+}
+
+/* Page-header action cluster: the global time control, Refresh, Reset. */
+.sf-chrome-actions {
+  display: flex;
+  align-items: center;
+  gap: token('spacing.sm');
+  min-width: 0;
+}
+
+/* ------------------------------------------------------------------ *
+ * ModulePage
+ * ------------------------------------------------------------------ */
+
+.sf-page {
+  display: flex;
+  flex-direction: column;
+  gap: token('spacing.lg');
+  padding-top: token('spacing.lg');
+}
+
+.sf-page__head {
+  display: flex;
+  align-items: flex-start;
+  gap: token('spacing.lg');
+  padding-inline: token('spacing.lg');
+}
+
+.sf-page__headings {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: token('spacing.xs');
+}
+
+.sf-page__description {
+  max-width: 88ch;
+}
+
+.sf-page__actions {
+  display: flex;
+  align-items: center;
+  gap: token('spacing.sm');
+  flex: 0 0 auto;
+  /* Pin actions to the title's optical baseline rather than the block's top,
+     so a two-line description does not drag them down. */
+  padding-top: token('spacing.xs');
+}
+
+/* ------------------------------------------------------------------ *
+ * 12-column grid — the Capra Overview template contract
+ *
+ * 12 fluid columns, 16px gutters, 16px inline padding. Modules are placed with
+ * `grid-column: span N`. No spacer modules; a short last row just ends.
+ * ------------------------------------------------------------------ */
+
+.sf-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: token('spacing.lg');
+  padding-inline: token('spacing.lg');
+  align-items: start;
+}
+
+/* ModulePage owns the page grid; modules can compose an explicit Grid without
+   creating a second 12-column island inside the first track. The nested
+   structural wrapper carries no semantic role, so its cells participate in
+   the same layout and retain one set of gutters and inline padding. */
+.sf-grid > .sf-grid {
+  display: contents;
+}
+
+.sf-cell {
+  container-type: inline-size;
+  min-width: 0;
+  /* Children stretch so two cards in the same row match height. */
+  display: flex;
+  flex-direction: column;
+}
+
+.sf-cell > * {
+  min-width: 0;
+}
+
+.sf-cell[data-span='3'] {
+  grid-column: span 3;
+}
+.sf-cell[data-span='4'] {
+  grid-column: span 4;
+}
+.sf-cell[data-span='6'] {
+  grid-column: span 6;
+}
+.sf-cell[data-span='8'] {
+  grid-column: span 8;
+}
+.sf-cell[data-span='9'] {
+  grid-column: span 9;
+}
+.sf-cell[data-span='12'] {
+  grid-column: span 12;
+}
+
+/**
+ * Reflow (WCAG 1.4.10): below ~1200px the 12-column track stops being
+ * readable for half-width modules, and below ~820px everything goes full
+ * width. Nothing is hidden and nothing requires horizontal scrolling.
+ */
+@media (max-width: 1200px) {
+  .sf-cell[data-span='3'] {
+    grid-column: span 6;
+  }
+  .sf-cell[data-span='4'] {
+    grid-column: span 6;
+  }
+  .sf-cell[data-span='8'],
+  .sf-cell[data-span='9'] {
+    grid-column: span 12;
+  }
+}
+
+@media (max-width: 820px) {
+  .sf-main__chrome > * { flex-wrap: wrap; gap: token('spacing.sm'); }
+  .sf-main__chrome header > div:first-child { flex-direction: column; align-items: flex-start; gap: token('spacing.md'); }
+  .sf-main__chrome header > div:first-child > div { max-width: 100%; min-width: 0; }
+  .sf-chrome-actions { flex-wrap: wrap; max-width: 100%; }
+  .sf-timescope { flex-wrap: wrap; max-width: 100%; }
+  .sf-shell {
+    grid-template-columns: 150px minmax(0, 1fr);
+  }
+  .sf-cell[data-span] {
+    grid-column: span 12;
+  }
+  .sf-page__head {
+    flex-direction: column;
+  }
+}
+
+/* Reports must print the whole workspace, not the fixed-height scrolling
+   viewport. Navigation and global controls add no evidence to a report. */
+@media print {
+  html, body, #root { height: auto; overflow: visible; }
+  .sf-shell { display: block; height: auto; }
+  .sf-shell > :not(.sf-main), .sf-main__chrome, .sf-page__actions { display: none; }
+  .sf-main { height: auto; overflow: visible; padding: 0; }
+  .sf-cell { break-inside: avoid; }
+  .sf-page { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .sf-query pre, .sf-table-scroll { max-height: none; overflow: visible; }
+}

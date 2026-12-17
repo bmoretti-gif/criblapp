@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+import { resolveIntent } from '../src/modules/ai/intents';
+import { normalizeTurnstile } from '../src/adapters/turnstiles';
+import { translateScope, EMPTY_SCOPE, withTerm, inheritGlobalScope } from '../src/modules/investigation/scope';
+import { EMPTY_FILTERS } from '../src/types';
+import { attribute } from '../src/modules/units/inventory-view';
+
+assert.equal(resolveIntent('Unknown question'),null);
+assert.equal(resolveIntent('What is the actual route reduction?')?.query,null,'Route metrics must not be substituted by Search estimates');
+assert.match(resolveIntent('What happened with 10.1.2.3 today?')!.query!,/^dataset="smart_fortigate"/);
+const injection=translateScope(withTerm({...EMPTY_SCOPE,kind:'user',kindOverridden:true},'" | export evil'));
+assert.ok(injection.predicate?.includes('\\"'),'User input is a quoted literal');
+assert.equal(translateScope(EMPTY_SCOPE).predicate,null,'Unscoped investigations must not download events');
+assert.ok(translateScope(inheritGlobalScope(EMPTY_SCOPE,{...EMPTY_FILTERS,devid:'FG1'})).predicate?.includes('FG1'),'Firewall drilldown starts a bounded scoped investigation');
+assert.ok(translateScope(inheritGlobalScope(EMPTY_SCOPE,{...EMPTY_FILTERS,search:'probe-req-low-rssi'})).predicate?.includes('probe-req-low-rssi'),'Chart drilldown carries the global selected pattern');
+const event=normalizeTurnstile({_time:1700000000,unit:'CO-1',kind:'denied'},{enabled:true,dataset:'access',unitField:'unit',eventTypeField:'kind',timestampField:'_time'});
+assert.equal(event.timestamp,1700000000000);
+assert.equal(event.unitId,'CO-1');
+assert.equal(normalizeTurnstile({_time:'1700000000'},{enabled:true,dataset:'access',unitField:'unit',eventTypeField:'kind',timestampField:'_time'}).timestamp,1700000000000);
+assert.equal(normalizeTurnstile({}, {enabled:true,dataset:'access',unitField:'unit',eventTypeField:'kind',timestampField:'_time'}).timestamp,null);
+const unmapped=attribute([{devid:'FG1',srcintf:'port1',count:10}],null,null);
+assert.equal(unmapped.markers.length,0,'No coordinates may be fabricated');
+assert.equal(unmapped.unattributedEvents,10);
+console.log('Operations contracts passed');

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Telefônica | WAF Intelligence</title>
+    <style>
+      /*
+       * First-paint only. This markup renders before any JS runs, so it cannot
+       * know the Cribl theme yet — `CRIBL_APP_LAYOUT` arrives later. The host
+       * points `prefers-color-scheme` at the Cribl theme, which makes it a
+       * usable HINT here and nowhere else: it does not reflect a later toggle,
+       * and WebKit ignores the embedder's scheme. Components must theme from
+       * the postMessage value instead (see src/app/providers.tsx).
+       *
+       * Values are literal because Capra's token stylesheet has not loaded at
+       * this point. This is the one place in the app where a raw hex is right.
+       */
+      :root {
+        color-scheme: light dark;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+      }
+      body {
+        background: #ffffff;
+        font: 400 14px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif;
+      }
+      #app-splash {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+        color: #5b7186;
+        letter-spacing: 0.01em;
+      }
+      /* A single quiet pulse, not a spinner: the shell usually paints within
+         a frame or two and a spinning indicator would flash distractingly. */
+      #app-splash span {
+        animation: splash-fade 1.6s ease-in-out infinite;
+      }
+      @keyframes splash-fade {
+        0%,
+        100% {
+          opacity: 0.45;
+        }
+        50% {
+          opacity: 0.85;
+        }
+      }
+      @media (prefers-color-scheme: dark) {
+        body {
+          background: #07111f;
+        }
+        #app-splash {
+          color: #91a9be;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #app-splash span {
+          animation: none;
+          opacity: 0.7;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <div id="app-splash"><span>Carregando WAF Intelligence…</span></div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

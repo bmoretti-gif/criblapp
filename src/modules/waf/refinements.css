@@ -1,0 +1,28 @@
+.wi-flow small{display:block;margin:7px 0 0 25px;color:#827987;font-size:10px}
+.wi-gap{display:grid;grid-template-columns:auto 1fr;gap:5px 18px;align-items:center;margin:14px 0;padding:16px 18px;border:1px solid #efcf8b;border-left:4px solid #e59b28;border-radius:14px;background:#fff9eb;color:#5f4b25}
+.wi-gap span{font-size:12px}
+.wi-gap small{grid-column:2;color:#827454}
+.wi-bars>div small{grid-column:1/-1;margin-top:-8px;color:#8a7f8e}
+.wi-campaigns h3{line-height:1.25;min-height:2.5em}
+.wi-campaigns footer{margin-bottom:18px}
+.wi-fps header b{width:auto;min-width:38px;padding:0 9px;white-space:nowrap}
+.wi-grid>*{min-width:0;overflow:hidden}
+.wi-head{align-items:flex-start;gap:16px}
+.wi-head>div{min-width:0}
+.wi-live{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 auto;width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;aspect-ratio:auto!important;margin:0!important;padding:6px 10px!important;border:1px solid #8fd8c2!important;border-radius:999px!important;background:#dff8ee!important;color:#18765a!important;font:700 10px/1 sans-serif!important;letter-spacing:.04em;white-space:nowrap}
+.wi-provider{min-width:0}
+.wi-provider>span,.wi-provider>small{overflow-wrap:anywhere}
+@media(prefers-color-scheme:dark){
+  .wi-kpi,.wi-health,.wi-path span{background:#18191d;border-color:#36383f}
+  .wi-kpi span,.wi-kpi small,.wi-provider>span,.wi-provider small,.wi-muted,.wi-fps p,.wi-fps small,.wi-campaigns footer small{color:#b9b0be}
+  .wi-health{color:#d4cbd8}
+  .wi-kpi b,.wi-campaigns article>div b{color:#f7f3fa}
+  .wi-provider>i,.wi-campaigns footer{background:#353139}
+  .wi-flow span,.wi-radar div{background:#242127;color:#f4eff6}
+  .wi-fps article,.wi-campaigns article{border-color:#3a3540;background:linear-gradient(145deg,#202126,#18191d);color:#f5f1f7}
+  .wi-fps header,.wi-campaigns header,.wi-campaigns article>div span{color:#beb4c3}
+  .wi-campaigns code{color:#e788d0}
+  .wi-gap{background:#292418;border-color:#725c2c;color:#f1dfb5}.wi-gap small{color:#c9b77e}
+  .wi-live{background:#14382f!important;border-color:#2f896d!important;color:#8ee2c5!important}
+}
+@media(max-width:700px){.wi-gap{grid-template-columns:1fr}.wi-gap small{grid-column:1}}

@@ -1,0 +1,193 @@
+/**
+ * Filter bar and the global time scope.
+ *
+ * Geometry follows the Capra Filtering Pattern (input first, then pills, then
+ * right-aligned actions) and the Date/Time Selection Pattern (range display,
+ * then quick ranges, picker anchored below).
+ */
+
+/* ------------------------------------------------------------------ *
+ * FilterBar
+ * ------------------------------------------------------------------ */
+
+.sf-filterbar {
+  display: flex;
+  align-items: center;
+  /* 8px gap, 8px block / 16px inline padding — the pattern's container spec. */
+  gap: token('spacing.md');
+  padding: token('spacing.md') token('spacing.lg');
+  flex-wrap: wrap;
+  background: var(--sf-surface-sunken);
+  border: 1px solid var(--sf-border-hairline);
+  border-radius: var(--sf-radius-surface);
+}
+
+/* The filter input has a fixed width per the pattern, so the pills keep their
+   position as the dataset changes and the bar does not reflow while typing. */
+.sf-filterbar__input {
+  flex: 0 0 auto;
+  width: 240px;
+  min-width: 180px;
+}
+
+.sf-filterbar__pills {
+  display: flex;
+  align-items: center;
+  gap: token('spacing.md');
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.sf-filterbar__actions {
+  display: flex;
+  align-items: center;
+  gap: token('spacing.sm');
+  margin-inline-start: auto;
+}
+
+/* A pill whose options are still loading stays visible but inert-looking, so
+   the bar does not jump when the option list resolves. */
+.sf-filterbar__pill-loading {
+  display: inline-flex;
+  min-width: 96px;
+}
+
+/* ------------------------------------------------------------------ *
+ * TimeScope
+ * ------------------------------------------------------------------ */
+
+.sf-timescope {
+  display: flex;
+  align-items: center;
+  gap: token('spacing.md');
+  min-width: 0;
+}
+
+.sf-timescope__display {
+  display: flex;
+  align-items: center;
+  gap: token('spacing.sm');
+  min-width: 0;
+}
+
+/* Let the field grow to fit its value and ellipsize rather than wrap, so the
+   page header stays on one line (pattern requirement). */
+.sf-timescope__field {
+  min-width: 0;
+  max-width: 340px;
+  flex: 0 1 auto;
+}
+
+/* 4px between quick ranges, shortest to longest. */
+.sf-timescope__quick {
+  display: flex;
+  align-items: center;
+  gap: token('spacing.sm');
+  flex: 0 0 auto;
+}
+
+/* ------------------------------------------------------------------ *
+ * Picker popover
+ * ------------------------------------------------------------------ */
+
+.sf-picker {
+  display: grid;
+  grid-template-columns: minmax(170px, auto) minmax(300px, 1fr);
+  min-width: 520px;
+  max-width: 640px;
+  /* The popover is anchored to its trigger, so it grows out of the top-right
+     corner nearest the range display rather than its own centre
+     (apple-design §7). */
+  transform-origin: top right;
+}
+
+.sf-picker__rail {
+  border-inline-end: 1px solid var(--sf-border-hairline);
+  padding-inline-end: token('spacing.md');
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.sf-picker__rail-group {
+  padding-block: token('spacing.sm');
+}
+
+.sf-picker__rail-label {
+  padding-inline: token('spacing.sm');
+  padding-block-end: token('spacing.xs');
+  color: var(--sf-fg-subtle);
+}
+
+.sf-picker__rail-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: token('spacing.lg');
+  width: 100%;
+  padding: token('spacing.sm');
+  border: 0;
+  border-radius: var(--sf-radius-control);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.sf-picker__rail-row:hover {
+  background: var(--sf-surface-hover);
+}
+
+.sf-picker__rail-row[aria-pressed='true'] {
+  background: var(--sf-surface-selected);
+}
+
+.sf-picker__rail-token {
+  color: var(--sf-fg-subtle);
+  font: token('typography.code');
+  flex: 0 0 auto;
+}
+
+.sf-picker__panel {
+  display: flex;
+  flex-direction: column;
+  gap: token('spacing.md');
+  padding-inline-start: token('spacing.lg');
+  min-width: 0;
+}
+
+.sf-picker__fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: token('spacing.md');
+}
+
+.sf-picker__footer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: token('spacing.lg');
+  padding-top: token('spacing.sm');
+  border-top: 1px solid var(--sf-border-hairline);
+}
+
+.sf-picker__zone {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+@media (max-width: 760px) {
+  .sf-picker {
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+  }
+  .sf-picker__rail {
+    border-inline-end: 0;
+    border-block-end: 1px solid var(--sf-border-hairline);
+    padding-inline-end: 0;
+  }
+  .sf-picker__panel {
+    padding-inline-start: 0;
+  }
+}

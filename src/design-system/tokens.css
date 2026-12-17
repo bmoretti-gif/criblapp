@@ -1,0 +1,138 @@
+/**
+ * Smart Fit design tokens — the BRAND ACCENT layer.
+ *
+ * WHY THIS FILE LOOKS THE WAY IT DOES
+ * -----------------------------------
+ * The Smart Fit identity is a premium dark operational UI, but the Cribl shell
+ * owns light/dark and the app must be correct in BOTH. Those two facts pull in
+ * opposite directions, so the resolution is a strict split:
+ *
+ *   1. SURFACES, FOREGROUNDS AND BORDERS always come from Capra tokens, via
+ *      `token('...')`. They are the only things that need to flip with the
+ *      theme, and Capra's dark palette already gives the deep-navy character we
+ *      want. There is no hardcoded `#0c2032` anywhere in this app's CSS; if
+ *      there were, light mode would be unreadable.
+ *
+ *   2. BRAND ACCENTS are theme-INDEPENDENT. They are the identity — the same
+ *      way Capra's own visualization palettes are documented as "independent of
+ *      light and dark mode". Cyan/blue/teal/purple are the product's voice;
+ *      orange/red/green are its semantics. They are declared once here as raw
+ *      values because a token cannot express "this hue is the brand".
+ *      Every accent also ships an `-rgb` channel triplet so components can mix
+ *      low-alpha washes (`rgb(var(--sf-cyan-rgb) / 0.12)`) without a second
+ *      hardcoded colour.
+ *
+ *   3. The dark-mode character is reinforced by ADDING a brand-tinted
+ *      elevation/glow on top of the Capra surface, never by replacing it. See
+ *      `--sf-elevation-brand` and the `.dark` block at the bottom: in dark mode
+ *      a hairline brand-tinted inner highlight makes cards read as the Smart Fit
+ *      navy; in light mode the same variable resolves to `none`, so the layout
+ *      is identical and only the material changes.
+ *
+ * Accent colours are NEVER the only carrier of meaning (WCAG 1.4.1): intent is
+ * always paired with a label, an icon, or a shape in the components.
+ */
+
+:root, body {
+  /* ----------------------------------------------------------------- *
+   * Brand accents — theme independent (see rule 2 above)
+   * ----------------------------------------------------------------- */
+  --sf-cyan: #10bceb;
+  --sf-cyan-rgb: 16 188 235;
+  --sf-blue: #278dff;
+  --sf-blue-rgb: 39 141 255;
+  --sf-teal: #16d6c5;
+  --sf-teal-rgb: 22 214 197;
+  --sf-purple: #8b5cf6;
+  --sf-purple-rgb: 139 92 246;
+
+  /* Semantic accents. Same hue in both themes so a "critical" row never
+     changes colour when the operator flips the shell theme mid-incident. */
+  --sf-warning: #fb923c;
+  --sf-warning-rgb: 251 146 60;
+  --sf-critical: #f05252;
+  --sf-critical-rgb: 240 82 82;
+  --sf-success: #10cfa0;
+  --sf-success-rgb: 16 207 160;
+
+  /* The accent that identifies the product itself. */
+  --sf-brand: var(--sf-cyan);
+  --sf-brand-rgb: var(--sf-cyan-rgb);
+
+  /* ----------------------------------------------------------------- *
+   * Radii — one scale, used everywhere. Capra ships md=2 / lg=4 / xl=8.
+   * A dense analyst tool reads as sloppy the moment two cards disagree,
+   * so components reference these four names and never a raw px.
+   * ----------------------------------------------------------------- */
+  --sf-radius-hairline: token('radius.md'); /* 2px — chips, swatches, bars */
+  --sf-radius-control: token('radius.lg'); /* 4px — inputs, rows, cells   */
+  --sf-radius-surface: token('radius.xl'); /* 8px — cards, panels, popovers */
+  --sf-radius-pill: token('radius.full');
+
+  /* ----------------------------------------------------------------- *
+   * Elevation scale. Four steps, mapped onto Capra's shadow heights so
+   * the app agrees with the rest of Cribl about what "floating" means.
+   * `low` = resting card, `medium` = attached panel, `high` = dialog.
+   * Bigger surfaces read as thicker (apple-design §12): the drawer and
+   * the dialog get the deeper shadow, chips get none.
+   * ----------------------------------------------------------------- */
+  --sf-elevation-rest: none;
+  --sf-elevation-raised: token('shadow.low.down');
+  --sf-elevation-attached: token('shadow.medium.down');
+  --sf-elevation-dialog: token('shadow.high.down');
+  /* Drawers come from the right edge, so the shadow must point left. */
+  --sf-elevation-drawer: token('shadow.high.left');
+
+  /* Brand-tinted elevation. Resolves to `none` in light mode (see below) —
+     it exists to give the dark theme its Smart Fit glow without owning the
+     surface colour. */
+  --sf-elevation-brand: none;
+
+  /* ----------------------------------------------------------------- *
+   * Materials. Translucent chrome with content scrolling under it, per
+   * apple-design §12. `blur` is a variable so the reduced-transparency
+   * block in global.css can zero it in one place.
+   * ----------------------------------------------------------------- */
+  --sf-material-chrome: token('color.background.panel.translucent');
+  --sf-material-chrome-solid: token('color.background.panel.solid');
+  --sf-material-blur: 18px;
+  --sf-material-blur-strong: 28px;
+  --sf-material-saturate: 160%;
+
+  /* ----------------------------------------------------------------- *
+   * Structural surfaces — all Capra, all theme-aware (rule 1 above).
+   * Components use these aliases instead of reaching for a token
+   * directly, so a surface decision is made once.
+   * ----------------------------------------------------------------- */
+  --sf-surface-app: token('color.background.application');
+  --sf-surface-card: token('color.background.surface');
+  --sf-surface-sunken: token('color.background.neutral.subtle');
+  --sf-surface-hover: token('color.background.neutral.hover');
+  --sf-surface-selected: token('color.background.accent.selected');
+  --sf-border-hairline: token('color.border.neutral.subtle');
+  --sf-border-default: token('color.border.neutral.default');
+  --sf-border-strong: token('color.border.neutral.strong');
+  --sf-fg-default: token('color.foreground.default');
+  --sf-fg-subtle: token('color.foreground.subtle');
+
+  /* ----------------------------------------------------------------- *
+   * Density. One knob so dense tables, timelines and KPI rows stay in
+   * proportion with each other.
+   * ----------------------------------------------------------------- */
+  --sf-row-height: 32px;
+  --sf-row-height-dense: 26px;
+  --sf-chrome-height: 56px;
+}
+
+/**
+ * Dark mode only: add the brand-tinted lift. Capra's dark surface tokens
+ * already resolve to a deep navy, so all this does is catch light on the top
+ * edge of a card the way the approved Smart Fit mock does. It is additive —
+ * removing this block leaves a correct, if flatter, dark UI.
+ */
+body.dark {
+  --sf-surface-app: color-mix(in srgb, var(--cds2-color-background-application) 80%, var(--cds2-brand-core-blue-800));
+  --sf-surface-card: color-mix(in srgb, var(--cds2-color-background-surface) 85%, var(--cds2-brand-core-blue-800));
+  --sf-elevation-brand: inset 0 1px 0 0 rgb(var(--sf-brand-rgb) / 0.1);
+  --sf-material-saturate: 180%;
+}

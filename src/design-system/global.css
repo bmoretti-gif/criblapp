@@ -1,0 +1,381 @@
+/**
+ * App-level base styles.
+ *
+ * Capra's `base.css` already resets most of the document and owns the type
+ * families. This file adds only what the shell itself needs: the scroll model,
+ * the size-specific typography classes the components share, one focus
+ * indicator, and the three accessibility media blocks.
+ *
+ * Everything here is either structural or token-derived. No colour literals.
+ */
+
+:root {
+  /* Lets the browser paint scrollbars and native controls in the shell's
+     theme. The host points `prefers-color-scheme` at the Cribl theme. */
+  color-scheme: light dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--sf-surface-app);
+  color: var(--sf-fg-default);
+  /* Dense, information-heavy UI: tighten the default leading a little and
+     keep tracking at 0 for body copy (apple-design §15). */
+  font: token('typography.body.md.normal');
+  letter-spacing: 0;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* The app owns its own scroll regions; a second scrollbar on <body> would let
+   the sticky page header drift. */
+body {
+  overflow: hidden;
+}
+
+/* Block-level text elements carry no intrinsic spacing — in this app every gap
+   is a deliberate flex/grid gap. `:where()` keeps specificity at zero so Capra
+   `Prose` and any future long-form surface can still set its own rhythm. */
+:where(h1, h2, h3, h4, h5, h6, p, figure, blockquote, dl, dd, ul, ol) {
+  margin: 0;
+}
+
+/* ------------------------------------------------------------------ *
+ * Typography — tracking and leading are SIZE-SPECIFIC
+ *
+ * apple-design §15: a single `letter-spacing` is wrong somewhere. Large text
+ * needs negative tracking because letters read too far apart as they grow;
+ * small text needs a slight positive bump to stay legible; body sits at 0.
+ * Leading moves inversely to size.
+ *
+ * Capra already gets LEADING right — `typography.heading.lg` is 24px/1.167,
+ * `typography.body.md` is 14px/1.714, `typography.metric.xl` is 48px/1 — so
+ * the leading half of the rule comes free from the Capra `Text` variants and
+ * we must not fight it. What Capra does NOT do is tracking: every one of its
+ * `*.letterSpacing` tokens resolves to 0px, at every size.
+ *
+ * So the app supplies tracking only, and it supplies it on a WRAPPER rather
+ * than on the Capra component — `letter-spacing` and `font-variant-numeric`
+ * both inherit, and the Capra convention is that its components rarely take a
+ * class. `.sf-track-*` goes on the element around a `<Text>`; `.sf-type-*`
+ * goes on elements we render ourselves (chart tooltips, SVG labels, table
+ * cell contents) where there is no Capra variant to inherit from.
+ * ------------------------------------------------------------------ */
+
+/* Tracking only — pair with the matching Capra Text variant. */
+.sf-track-display {
+  letter-spacing: -0.022em; /* metric-xl / heading-xl */
+}
+
+.sf-track-title {
+  letter-spacing: -0.018em; /* metric-lg / heading-lg */
+}
+
+.sf-track-tight {
+  letter-spacing: -0.01em; /* heading-md, heading-sm, metric-sm */
+}
+
+.sf-track-body {
+  letter-spacing: 0; /* body-md / body-lg */
+}
+
+.sf-track-small {
+  letter-spacing: 0.02em; /* body-sm */
+}
+
+.sf-track-micro {
+  letter-spacing: 0.03em; /* body-xs */
+}
+
+.sf-type-display {
+  font: token('typography.metric.xl');
+  line-height: 1;
+  letter-spacing: -0.022em;
+  /* Figures must not jitter while a value ticks. */
+  font-variant-numeric: tabular-nums;
+}
+
+.sf-type-metric {
+  font: token('typography.metric.lg');
+  line-height: 1.08;
+  letter-spacing: -0.018em;
+  font-variant-numeric: tabular-nums;
+}
+
+.sf-type-metric-sm {
+  font: token('typography.metric.sm');
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.sf-type-title {
+  font: token('typography.heading.lg');
+  line-height: 1.14;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.sf-type-heading {
+  font: token('typography.heading.sm');
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+.sf-type-body {
+  font: token('typography.body.md.normal');
+  letter-spacing: 0;
+}
+
+/* Small text gets slightly POSITIVE tracking — the inverse of the display
+   rule — and a looser leading than its size would suggest, because these are
+   labels read at a glance rather than paragraphs. */
+.sf-type-label {
+  font: token('typography.body.sm.semibold');
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--sf-fg-subtle);
+}
+
+.sf-type-caption {
+  font: token('typography.body.sm.normal');
+  line-height: 1.4;
+  letter-spacing: 0.012em;
+  color: var(--sf-fg-subtle);
+}
+
+.sf-type-micro {
+  font: token('typography.body.xs.semibold');
+  line-height: 1.5;
+  letter-spacing: 0.03em;
+}
+
+.sf-type-code {
+  font: token('typography.code');
+  letter-spacing: 0;
+  font-variant-ligatures: none;
+}
+
+/* Numeric cells and KPI values. Tabular figures stop columns of digits from
+   shifting as data refreshes. */
+.sf-numeric {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+
+/* ------------------------------------------------------------------ *
+ * Focus indicator
+ *
+ * One ring, from the Capra focus-indicator tokens, applied to anything
+ * focusable we render ourselves. Capra components carry their own identical
+ * ring, so this only fills the gaps (chart containers, map markers, timeline
+ * rows, SVG flow nodes).
+ * ------------------------------------------------------------------ */
+
+:where(a, button, [tabindex], [role='button'], [role='link'], summary):focus-visible {
+  outline: token('border.focus');
+  outline-offset: 2px;
+  border-radius: var(--sf-radius-control);
+}
+
+/* SVG children cannot carry an offset outline reliably; give them the ring as
+   a stroke-coloured outline with no offset instead. */
+:where(svg g, svg a, svg [tabindex]):focus-visible {
+  outline: token('border.focus');
+  outline-offset: 0;
+}
+
+/* ------------------------------------------------------------------ *
+ * Scroll-edge fade utility
+ *
+ * apple-design §12: fade a small gradient where content meets floating
+ * chrome, instead of drawing a 1px divider. Applied by the shell and by any
+ * panel whose content scrolls under a sticky header. The `data-scrolled`
+ * attribute is set by JS so the fade only exists when something is actually
+ * underneath it — only `opacity` animates, which stays on the compositor.
+ * ------------------------------------------------------------------ */
+
+.sf-scroll-edge {
+  position: relative;
+}
+
+.sf-scroll-edge::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: -12px;
+  height: 12px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity token('motion.duration.medium.1') token('motion.easing.standard');
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--sf-surface-app) 92%, transparent),
+    transparent
+  );
+}
+
+.sf-scroll-edge[data-scrolled='true']::after {
+  opacity: 1;
+}
+
+/* Scrollable regions inside panels. */
+.sf-scroll-y {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+/* ------------------------------------------------------------------ *
+ * Accessibility media blocks
+ * ------------------------------------------------------------------ */
+
+/**
+ * Reduced motion does NOT mean no feedback (apple-design §14). Springs and
+ * slides become short opacity cross-fades; overshoot is dropped. The
+ * JS-driven springs read `usePrefersReducedMotion()` and swap transitions
+ * themselves — this block covers CSS-owned transitions and any Capra
+ * keyframes (the drawer sheet, skeleton shimmer).
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: token('motion.duration.short') !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* Keep the fade — it aids comprehension and is not vestibular. */
+  .sf-scroll-edge::after {
+    transition-duration: token('motion.duration.short') !important;
+  }
+}
+
+/**
+ * Reduced transparency: make every translucent surface frostier, drop the
+ * blur entirely. Blur is the expensive part and the part that hurts.
+ */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --sf-material-chrome: token('color.background.panel.solid');
+    --sf-material-blur: 0px;
+    --sf-material-blur-strong: 0px;
+  }
+
+  .sf-material,
+  .sf-material-strong {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+/**
+ * High contrast: near-solid backgrounds with a defined, contrasting border.
+ * Also promotes every hairline to the strong border token.
+ */
+@media (prefers-contrast: more) {
+  :root {
+    --sf-material-chrome: token('color.background.panel.solid');
+    --sf-material-blur: 0px;
+    --sf-material-blur-strong: 0px;
+    --sf-border-hairline: token('color.border.neutral.strong');
+    --sf-border-default: token('color.border.neutral.strong');
+  }
+
+  .sf-material,
+  .sf-material-strong {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * Material helpers
+ *
+ * Two weights only. Bigger surfaces read as thicker: `strong` has more blur
+ * and a deeper shadow and is reserved for the drawer and full-width chrome.
+ * Never nest one on top of the other — legibility collapses (§12).
+ * ------------------------------------------------------------------ */
+
+.sf-material {
+  background: var(--sf-material-chrome);
+  backdrop-filter: blur(var(--sf-material-blur)) saturate(var(--sf-material-saturate));
+  -webkit-backdrop-filter: blur(var(--sf-material-blur)) saturate(var(--sf-material-saturate));
+}
+
+.sf-material-strong {
+  background: var(--sf-material-chrome);
+  backdrop-filter: blur(var(--sf-material-blur-strong)) saturate(var(--sf-material-saturate));
+  -webkit-backdrop-filter: blur(var(--sf-material-blur-strong)) saturate(var(--sf-material-saturate));
+  box-shadow: var(--sf-elevation-dialog);
+}
+
+/* Visually hidden but announced. Used for chart summaries and live regions. */
+.sf-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Shared stack/row primitives. Spacing lives outside Capra components, per
+   the Capra convention that components rarely take a class. */
+.sf-stack {
+  display: flex;
+  flex-direction: column;
+  gap: token('spacing.md');
+  min-width: 0;
+}
+
+.sf-stack-sm {
+  display: flex;
+  flex-direction: column;
+  gap: token('spacing.sm');
+  min-width: 0;
+}
+
+.sf-row {
+  display: flex;
+  align-items: center;
+  gap: token('spacing.md');
+  min-width: 0;
+}
+
+.sf-row-sm {
+  display: flex;
+  align-items: center;
+  gap: token('spacing.sm');
+  min-width: 0;
+}
+
+.sf-spacer {
+  flex: 1 1 auto;
+}
+
+.sf-truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
